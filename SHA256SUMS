@@ -1,0 +1,4 @@
+d114b959a9cb2edfb8efc3e0916c541168ef729ea42842c8e7d4b5d8ad7b6f60  experiments/throws.csv
+00cf980e5c35ea2a1776d268a40a2a21a54754a94f2820f5e2e0a51fb14dcf53  lab20/src/ur7e_sim/outputs/rl/policy.npz
+7c4139672874ddbcdc04b20c2141c97077eb6c06deb6f1a760ed41ba6d10c3b1  lab20/src/ur7e_sim/outputs/rl/policy_45min.npz
+05e9acacffb1bbc2f1855ae939dac088980052eb57c0ded16ff0ffa3c1c008c5  lab20/src/ur7e_sim/outputs/rl_trajectory_gpu256_resume_x0p8-1p3_y0p2_z0p5/best.npz

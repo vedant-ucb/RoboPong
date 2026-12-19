@@ -1,0 +1,118 @@
+joint_names:
+  - shoulder_pan_joint
+  - shoulder_lift_joint
+  - elbow_joint
+  - wrist_1_joint
+  - wrist_2_joint
+  - wrist_3_joint
+
+# Replace these samples with poses captured on the robot:
+#   ros2 run aruco_throw_alignment capture_pose search
+#   ros2 run aruco_throw_alignment capture_pose backswing
+poses:
+  # Lowered 2026-12-09: camera 1.20 m above the floor (was 1.63 m), still centred on the floor
+  # 1.13 m out at 20 deg from vertical. Camera to tag 1.28 m instead of 1.71 m, so tags are ~35 px
+  # instead of ~26 px; the view covers 0.68-1.75 m out from the base. Lowest point: the gripper
+  # tip, 6.7 cm above the robot base (nothing goes below the base). Solved with lab20's FK, which
+  # matches the live TF to 1 mm. Previous pose:
+  #   search: [3.16223652, -1.53365798, -1.17617345, -1.68071904, 1.55585635, -3.14324838]
+  search: [3.162237, -1.882062, -1.967732, -0.502744, 1.555856, -3.143248]
+  backswing: [4.720, -0.872, -2.009, 1.558, 1.592, -3.134]
+
+markers:
+  dictionary: DICT_5X5_250
+  # Corner refinement: none | subpix | apriltag. apriltag won the 2026-12-08 perception experiment
+  # (perception_runs/20261208_233238): spread 1.5 -> 0.8 cm; subpix was worse than none.
+  corner_refinement: apriltag
+  targets:
+    # Physical side length of each black square, excluding the white margin.
+    # 4.8 cm measured with calipers 2026-12-08 (5.0 made every distance ~4% long).
+    - {id: 1, size_m: 0.048}
+    - {id: 5, size_m: 0.048}
+    - {id: 3, size_m: 0.048}
+    - {id: 10, size_m: 0.048}
+    - {id: 2, size_m: 0.048}
+    - {id: 4, size_m: 0.048}
+    - {id: 6, size_m: 0.048}
+    - {id: 7, size_m: 0.048}
+    - {id: 8, size_m: 0.048}
+    - {id: 9, size_m: 0.048}
+    - {id: 11, size_m: 0.048}
+
+
+topics:
+  image: /camera/camera/color/image_raw
+  camera_info: /camera/camera/color/camera_info
+  joint_states: /joint_states
+  trajectory_action: /scaled_joint_trajectory_controller/follow_joint_trajectory
+
+frames:
+  base: base_link
+  camera: camera_color_optical_frame
+
+# Lab 7 values. Confirm these against the physical camera mount.
+camera_mount:
+  publish: true
+  parent_frame: wrist_3_link
+  child_frame: camera_color_optical_frame
+  translation: [-0.025, 0.13, 0.0]
+  quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+
+search:
+  # Search sweep window only (detection is not restricted). Was 2.00-6.15 with search pose pan 4.733.
+  shoulder_pan_min: 2.61
+  shoulder_pan_max: 3.71
+  # Direction of the first sweep; the return sweep uses the opposite direction.
+  initial_direction: cw
+  step_rad: 0.15
+  move_seconds: 0.22
+  timeout_seconds: 30.0
+
+centering:
+  gain: 0.7
+  max_step_rad: 0.05
+  tolerance_rad: 0.012
+  stable_frames: 3
+  timeout_seconds: 35.0
+  detection_max_age_seconds: 2.0
+  stationary_velocity_rad_s: 0.02
+  # Positive image error is marker-right-of-center. Verify this sign at low speed.
+  joint_delta_sign: 1.0
+  camera_to_throw_offset_rad: 0.0
+
+estimation:
+  requested_samples: 30
+  minimum_inliers: 15
+  timeout_seconds: 12.0
+  max_reprojection_error_px: 2.0
+  outlier_radius_m: 0.035
+  max_position_stddev_m: 0.025
+  # Multi-view: estimate again from these shoulder-pan offsets (rad) around the pan that centres
+  # the tag, then fuse the views (median). Fewer than 2 offsets = the old single-view estimate.
+  # 0.12 rad (7 deg) moves the tag about a tenth of the image width each side.
+  view_pan_offsets_rad: [0.0, -0.12, 0.12]
+  view_samples: 15
+  max_view_spread_m: 0.02
+
+# Transform from marker center to the point the ball should reach, in the marker's own axes
+# (x along the tag's top edge, y up the tag, z out of the face).
+# Cup holders (2026-12-09): the cup's base centre is 79 mm from the tag centre along the tag's -x
+# axis (the cup sits on the far side of the tag from the robot; tag 3's x axis pointed back at the
+# robot). z stays 0: the ball comes down at ~80 deg, so aiming at rim height instead would move
+# the landing only ~1.4 cm. Set the translation back to zeros for a bare tag on the floor.
+marker_to_goal:
+  translation: [-0.079, 0.0, 0.0]
+  quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+
+geometry:
+  shoulder_axis_xy: [0.0, 0.0]
+  bearing_to_joint_offset_rad: 3.375
+  agreement_epsilon_rad: 0.10
+
+motion:
+  moveit_group: ur_manipulator
+  planner_id: RRTConnectkConfigDefault
+  planning_time_seconds: 5.0
+  joint_tolerance_rad: 0.01
+  arrival_tolerance_rad: 0.05
+  state_max_age_seconds: 0.5

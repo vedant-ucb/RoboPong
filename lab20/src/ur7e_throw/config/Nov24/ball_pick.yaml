@@ -1,0 +1,18 @@
+# Ball pick pose for pick_throw, taught on the robot 2026-11-24 (ros2 topic echo /joint_states --once).
+# pose_rad is pasted in the order /joint_states lists the joints; joint_names says which is which.
+# To re-teach: jog the arm so the open jaws sit around the ball, echo /joint_states once, and paste
+# its name: and position: lists below. Then preview: ros2 run ur7e_throw pick_throw --config <throw.yaml>
+# Measured: ball centre at x 0.00, y +0.33, z -0.16 m from the base (90 deg left of the throw), tool
+# pointing straight down.
+pick:
+  joint_names: [shoulder_pan_joint, wrist_2_joint, wrist_3_joint, wrist_1_joint, elbow_joint, shoulder_lift_joint]
+  pose_rad: [5.164440631866455, -1.5490859190570276, -2.6388335863696497, -3.5903197727599085,
+             -2.0744919776916504, -2.250643869439596]
+  # The route comes down onto the ball from this far straight above it, and goes back up the same
+  # way. Nothing else on the route goes lower than approach_min_m above the grasp height...
+  approach_height_m: 0.10
+  approach_min_m: 0.03
+  # ...while the gripper is within this horizontal distance of the pick spot (the table area).
+  zone_radius_m: 0.25
+  # Joint speed for the straight descent and lift (slower than the 0.25 rad/s route).
+  descend_speed_rad_s: 0.08

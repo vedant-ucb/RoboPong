@@ -1,0 +1,51 @@
+# Range family level: lands 1.70 m out (MuJoCo contact sim 1.705 m). Generated 2026-11-21 by ur7e_sim/make_range_family.py from throw_within_cap_v6_elev32.yaml.
+#   The two knobs are throw_level.reach_m and throw_level.speed_fraction (bottom of this file); they set
+#   release.point_m[0], release.speed_m_s and the swing timing, so editing those below has no effect.
+#   Resolved: release 2.180 m/s (speed fraction 1.0000 of 2.180 m/s, the fastest unslowed swing at 0.882 m reach), acceleration 14.800 rad/s^2, swing 0.70 s.
+#   Ball at the jaw release 1.91 m/s at 34.6 deg; drag-only estimate 1.70 m; flange peak 1.31 m/s, NOT slowed by the robot.
+#   Hand stops via pose 49.2 cm, path start 51.9 cm, path end 82.3 cm; ball held until the jaws open: yes; peak torque 45 % of the limit.
+#   Check: ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/range_v6/throw_range_1p70m.yaml
+#   Arm:   ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/range_v6/throw_range_1p70m.yaml --execute --no-ball --speed 20 --transit-speed 20
+#   Sim:   python3 src/ur7e_sim/play_fitted.py --config src/ur7e_throw/config/range_v6/throw_range_1p70m.yaml
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint,
+  wrist_2_joint, wrist_3_joint]
+release:
+  point_m: [0.882, 0.035213, -0.002]
+  speed_m_s: 2.179608
+  elevation_deg: 31.974
+  azimuth_deg: -1.595444
+  gripper_pitch_rad: -1.818
+  wrist1_to_elbow_speed_ratio: 1.074
+  seed_rad: [6.16799358, -0.70860368, 0.97214839, -1.98793002, -1.57079633, -3.14159265]
+swing: {max_joint_acceleration_rad_s2: 14.8, coast_before_s: 0.005, coast_after_s: 0.03,
+  release_offset_s: 0.0}
+opening_delay_seconds: 0.034
+tcp_offset_m: 0.2
+mount_height_m: 0.72
+start_tolerance_rad: 0.05
+tracking_tolerance_rad: 0.35
+transit:
+  back_wall_distance_m: 0.6
+  back_wall_azimuth_deg: -90.0
+  wall_margin_m: 0.1
+  body_radius_m: 0.06
+  floor_margin_m: 0.15
+  self_clearance_m: 0.1
+  speed_rad_s: 0.25
+  tuck_tolerance_rad: 0.1
+  min_hand_radius_m: 0.3
+  via_pose_rad: [6.2, -0.81196852, 1.7653418, -2.05599637, -1.57079633, -3.14159265]
+camera:
+  lookat: [1.15, 0.05, 0.75]
+  distance: 3.4
+  azimuth: 120
+  elevation: -16
+gripper: {enabled: true, ball_diameter_mm: 40.0, squeeze_mm: 4.0, accept_below_mm: 3.0,
+  accept_above_mm: 1.5, force: 0, speed: 64, stroke_mm: 50.0, open_count: 3, closed_count: 248}
+robot_limits: {tool_speed_m_s: 1.35, tool_point_m: 0.0}
+
+# The two knobs of this family. Landing grows with both: reach_m shifts the throw out, speed_fraction
+# (0-1] sets how fast the same path is played; 1.0 = the fastest swing the robot plays unslowed.
+throw_level:
+  reach_m: 0.882
+  speed_fraction: 1.0

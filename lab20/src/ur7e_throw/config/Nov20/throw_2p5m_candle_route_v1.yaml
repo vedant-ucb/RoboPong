@@ -1,0 +1,54 @@
+# v1 (2026-11-20): a 2.5 m throw reached from tuck by the same checked route as
+# fitted_throw_candle_fast.yaml (raise upright -> turn base -> turn wrists -> lower to the swing start).
+#   Check: ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/Nov20/throw_2p5m_candle_route_v1.yaml
+#   Arm:   ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/Nov20/throw_2p5m_candle_route_v1.yaml --execute --no-ball --speed 20
+#   Sim:   python play_fitted.py --config ../ur7e_throw/config/Nov20/throw_2p5m_candle_route_v1.yaml
+# Start the arm in tuck.
+#
+# Swing: throw_2p5m_min_motion.yaml (peak joint speed 80% of 180 deg/s, accel 15 rad/s^2), turned
+# +16.3 deg about the base so it throws the same way as candle_fast (azimuth -4.8 deg in base_link).
+# Swing start: [1.4894, -0.4636, 1.3204, -2.5801, -0.9510, -3.1416] rad
+# candle_fast start: [6.2000, -0.8120, 1.7653, -2.0560, -1.5708, -3.1416] rad
+# Why not the exact candle start: throw_2p5m.yaml's swing fails the route's gripper-to-arm check
+# (8 cm inside the 10 cm margin) at its start pose, and no straight swing that starts at the
+# candle pose reaches 2.5 m under these limits (best found: 1.8 m).
+# The base turns 186 deg from tuck (the candle route turns 84 deg) while the arm is upright.
+# Route check: closest approach 11.4 cm beyond the wall margin, 34 cm floor, 8.0 cm arm/gripper.
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint]
+release_position_rad: [1.08420135, -0.57369765, 0.91630799, -2.79446145, -1.33979648, -3.14159265]
+release_velocity_rad_s: [-2.50886821, -0.68149918, -2.50232349, -1.3276054, -2.40767887, 0.0]
+accel_time_s: 0.263
+coast_before_s: 0.03
+coast_after_s: 0.03
+decel_time_s: 0.263
+opening_delay_seconds: 0.04
+tcp_offset_m: 0.20
+mount_height_m: 0.72
+start_tolerance_rad: 0.05
+tracking_tolerance_rad: 0.35
+transit:
+  # Same values as fitted_throw_candle_fast.yaml.
+  back_wall_distance_m: 0.60
+  back_wall_azimuth_deg: -90.0
+  wall_margin_m: 0.10
+  body_radius_m: 0.06
+  floor_margin_m: 0.15
+  self_clearance_m: 0.10
+  speed_rad_s: 0.25
+  tuck_tolerance_rad: 0.10
+camera:
+  lookat: [1.15, 0.05, 0.85]
+  distance: 3.4
+  azimuth: 120
+  elevation: -16
+gripper:
+  enabled: true
+  ball_diameter_mm: 40.0
+  squeeze_mm: 7.0
+  accept_below_mm: 5.0
+  accept_above_mm: 1.5
+  force: 0
+  speed: 64
+  stroke_mm: 50.0
+  open_count: 3
+  closed_count: 248

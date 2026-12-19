@@ -1,0 +1,31 @@
+# LOCAL REVIEW COPY of fitted_throw.yaml for running on the robot:
+#   ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/fitted_throw_reviewed.yaml --execute --no-ball --speed 20
+# Before it will run you must complete hardware_review at the bottom.
+# Separate from throw_poses.yaml. Reference geometry, NOT a calibrated lab pose set.
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint]
+# Lift/fold removed: start at source frame 56 (beginning of the unfold) from rest.
+# 15 segments x 0.6 s = 9.0 s, the same time per frame as the full 13.8 s path.
+start_frame: 56
+duration_seconds: 9.0
+sample_period_seconds: 0.004
+tcp_offset_m: 0.20
+mount_height_m: 0.72
+yaw_rad: 0.0
+opening_delay_seconds: 0.09  # assumption only; not measured
+max_joint_speed_rad_s: 0.8
+max_joint_acceleration_rad_s2: 2.5
+position_min_rad: [-6.283185, -6.283185, -2.792527, -6.283185, -6.283185, -6.283185]
+position_max_rad: [6.283185, 6.283185, 2.792527, 6.283185, 6.283185, 6.283185]
+start_tolerance_rad: 0.05
+tracking_tolerance_rad: 0.15
+hardware_review:
+  # Operator sign-off. Set approved: true and write notes ONLY after you have checked
+  # the installation: joint order/limits, TCP and tool (0.20 m offset assumed), mounting,
+  # and the full swept volume of this path (camera mount, cables, jaws). The hashes
+  # below match this file's settings and the shipped profile; changing any setting,
+  # --duration or --launch-speed changes execution_sha256 and needs a new review.
+  # --speed (the slider) does not change the plan.
+  approved: true
+  profile_sha256: 1d4bd5a4fb1c433434e700d00ea76d2df46c3bd759cc0416f37539395287c465
+  execution_sha256: 34aa1b48e85f7b9f6b14384289a10c607dbafa984e1c9f185bc3ed8861738871   # start_frame 56, 9.0 s
+  notes: "2026-11-17: start_frame 56 path (lift/fold removed, 9.0 s, yaw 0) reviewed by the operator on the visualization page; runs supervised at low speed with the pendant stop at hand, empty gripper"

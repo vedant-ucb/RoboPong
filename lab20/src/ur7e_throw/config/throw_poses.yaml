@@ -1,0 +1,32 @@
+# Capture each pose with: ros2 run ur7e_throw capture_pose <pose-name>
+# Then replace the matching line below with the line printed by the node.
+joint_names:
+  - shoulder_pan_joint
+  - shoulder_lift_joint
+  - elbow_joint
+  - wrist_1_joint
+  - wrist_2_joint
+  - wrist_3_joint
+
+poses:
+  backswing: [4.720, -0.872, -2.009, 1.558, 1.592, -3.134]
+  release: [4.720, -1.396, -1.967, 1.342, 1.592, -3.134]
+  follow_through: [4.720, -1.567, -1.932, 0.986, 1.592, -3.134]
+
+timing:
+  # Begin with a deliberately slow empty-gripper test.
+  approach_seconds: 1.0
+  backswing_to_release_seconds: 0.165
+  release_to_follow_through_seconds: 0.21
+
+limits:
+  # Conservative software test limits, not safety-rated limits.
+  max_joint_speed: 100.0
+  max_joint_acceleration: 100.0
+
+  start_tolerance: 0.10
+
+  # Joint order is the same as joint_names above. These broad position limits
+  # catch malformed input; confirm limits for your specific robot installation.
+  position_min: [-6.283185, -6.283185, -6.283185, -6.283185, -6.283185, -6.283185]
+  position_max: [6.283185, 6.283185, 6.283185, 6.283185, 6.283185, 6.283185]

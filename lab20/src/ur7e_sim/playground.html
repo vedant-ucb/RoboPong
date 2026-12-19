@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UR7e Throw Playground</title>
+<style>
+:root{--bg:#f3f2ed;--card:#fff;--fg:#1b1d21;--mut:#676c75;--line:#dcd9d0;--accent:#2b6cd6;--ok:#1f8a4c;--bad:#c0392b;--warn:#b7791f;--track:#e7e4dc}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1b1e23;--fg:#e8e6df;--mut:#9aa0a8;--line:#30343b;--accent:#7aa6ff;--ok:#4cc38a;--bad:#ff7b6b;--warn:#f2b84b;--track:#2a2e35;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:14px 16px 32px}
+h1{font:600 18px/1.2 system-ui,sans-serif;margin:0}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 12px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px;font-weight:600}
+.stack{display:grid;gap:12px}
+.ctl{display:grid;grid-template-columns:1fr 104px;gap:2px 8px;align-items:center;margin-bottom:8px}
+.ctl label{font-size:13px}
+.ctl .unit{color:var(--mut)}
+.ctl input[type=range]{grid-column:1/3;width:100%;accent-color:var(--accent)}
+.ctl input[type=number]{width:104px;font:inherit;font-variant-numeric:tabular-nums;padding:2px 4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;margin:4px 0 8px}
+.status{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.pill{flex:none;font-weight:600;font-size:12px;padding:3px 9px;border-radius:99px;color:#fff;background:var(--mut)}
+.pill.ok{background:var(--ok)}.pill.bad{background:var(--bad)}
+.status .msg{font-size:13px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:96px 1fr 104px;gap:8px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.bar .t{height:10px;background:var(--track);border-radius:3px;position:relative;overflow:hidden}
+.bar .f{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px}
+.bar .f.hot{background:var(--warn)}.bar .f.over{background:var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.kv .k{color:var(--mut)}
+.good{color:var(--ok)}.badtxt{color:var(--bad)}
+svg text{fill:var(--mut);font-size:11px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage img{display:block;width:100%;max-width:640px;aspect-ratio:4/3;background:#000;border-radius:6px}
+.player{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-top:8px;max-width:640px}
+.player input{width:100%;accent-color:var(--accent)}
+.mut{color:var(--mut);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+input[type=text]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);min-width:0;width:260px;max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>UR7e throw playground</h1>
+  <p class="sub" id="sub">Change the release and watch the checks. Nothing here moves the robot.</p>
+  <div class="grid">
+    <div class="card" id="controls"><div class="mut">Loading…</div></div>
+    <div class="stack">
+      <div class="status" id="status"><span class="pill" id="pill">…</span><div class="msg" id="msg">Solving…</div></div>
+      <div class="row">
+        <div class="card"><h2>Peak joint speed (limit 180°/s)</h2><div class="bars" id="speeds"></div></div>
+        <div class="card"><h2>Where the arm stops</h2><div class="kv" id="radii"></div>
+          <h2 style="margin-top:12px">Landing</h2><div class="kv" id="landing"></div></div>
+      </div>
+      <div class="card"><h2>Swing and ball flight (side view, sim frame)</h2>
+        <svg id="flight" viewBox="0 0 640 220" width="100%" role="img" aria-label="Ball flight side view"></svg>
+        <div class="mut">Flight is what the robot throws, with the robot's flange speed cap. Grey: the hand during the swing. Orange: the release region. Blue dot: where the jaws open; white dot: the release point the swing was solved for. Dashed: drag-only flight from the blue dot. Solid: MuJoCo contact sim, after you run it.</div>
+      </div>
+      <div class="card"><h2>MuJoCo contact sim</h2>
+        <div class="btns"><button class="primary" id="run" type="button">Run MuJoCo sim</button><span class="mut" id="simnote">Same contact sim as play_fitted.py, headless.</span></div>
+        <div class="stage" id="stage" hidden>
+          <img id="frame" alt="MuJoCo frame">
+          <div class="player"><button id="play" type="button">Play</button><input id="scrub" type="range" min="0" value="0" aria-label="Frame"><span class="mut" id="ftime">0.00 s</span></div>
+          <div class="kv" id="simkv" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card"><h2>Save as a config</h2>
+        <div class="btns"><input type="text" id="name" placeholder="throw_2p5m_my_release_v5" aria-label="Config name"><button id="save" type="button">Save</button></div>
+        <div class="mut" id="savenote" style="margin-top:6px">Written to today's folder under src/ur7e_throw/config/. Only a throw that passes every check is saved, and existing files are never overwritten.</div>
+      </div>
+      <details class="card"><summary>Route check, every move</summary><div id="route"></div></details>
+    </div>
+  </div>
+</div>
+<script>
+const FIELDS = [
+  {group:'Real robot', note:'The robot\'s safety system caps the tool flange speed (measured 1.35 m/s on 2026-11-21) and slows any faster swing. 0 = play the swing as planned (only if the limit has been raised on the pendant). Fit: the same path, slowed uniformly to stay under the cap (speed, acceleration, coasts and release offset change together).', fit:true, items:[
+    {key:'robot_tool_speed_m_s', label:'flange speed cap', unit:'m/s', min:0, max:5, step:0.01}]},
+  {group:'Throw direction', note:'Turns the whole throw about the base axis (+ = counter-clockwise from above). Same as --base-angle. The back wall, obstacles and pick spot stay put, so the checks decide which angles are allowed.', items:[
+    {key:'base_angle_deg', label:'base angle', unit:'deg', min:-180, max:180, step:1}]},
+  {group:'Release along the swing', items:[
+    {key:'release_offset_s', label:'jaws open, s from the release point', unit:'s', min:-0.2, max:0.2, step:0.001, dynamic:true}]},
+  {group:'Release point (m)', note:'These shape the swing itself.', items:[
+    {key:'point_m', i:0, label:'x (out from the base)', min:0.5, max:1.2, step:0.005},
+    {key:'point_m', i:1, label:'y (sideways)', min:-0.3, max:0.3, step:0.005},
+    {key:'point_m', i:2, label:'z (height above the base)', min:-0.3, max:0.4, step:0.005}]},
+  {group:'Release velocity', items:[
+    {key:'speed_m_s', label:'speed', unit:'m/s', min:1.0, max:6.5, step:0.01},
+    {key:'elevation_deg', label:'elevation', unit:'deg', min:20, max:85, step:0.25},
+    {key:'azimuth_deg', label:'azimuth', unit:'deg', min:-40, max:15, step:0.25}]},
+  {group:'Arm shape at release', advanced:true, items:[
+    {key:'gripper_pitch_rad', label:'gripper pitch (lift+elbow+wrist 1)', unit:'rad', min:-3.0, max:-0.5, step:0.005},
+    {key:'wrist1_to_elbow_speed_ratio', label:'wrist 1 / elbow speed', min:0.0, max:2.0, step:0.01}]},
+  {group:'Swing timing', advanced:true, items:[
+    {key:'max_joint_acceleration_rad_s2', label:'peak joint acceleration', unit:'rad/s²', min:3, max:15, step:0.1},
+    {key:'coast_before_s', label:'coast before release', unit:'s', min:0.001, max:0.1, step:0.001},
+    {key:'coast_after_s', label:'coast after release', unit:'s', min:0.005, max:0.15, step:0.001},
+    {key:'opening_delay_seconds', label:'jaw opening lead', unit:'s', min:0, max:0.1, step:0.001}]},
+];
+const SHORT = ['pan','lift','elbow','wrist 1','wrist 2','wrist 3'];
+const $ = id => document.getElementById(id);
+let base = null, params = null, last = null, sim = null, timer = null, seq = 0, playT = null, fidx = 0;
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  return r.json();
+}
+const get = f => f.i === undefined ? params[f.key] : params[f.key][f.i];
+function set(f, v){ if (f.i === undefined) params[f.key] = v; else params[f.key][f.i] = v; }
+const fmt = (v, d=3) => v == null ? '—' : Number(v).toFixed(d);
+
+function buildControls(){
+  const box = $('controls'); box.innerHTML = '';
+  const level = params.throw_speed_fraction !== undefined;
+  const ranged = params.throw_range_m !== undefined;
+  const rb = base.range_m_bounds || [0.8, 1.7];
+  const groups = ranged ? [{group:'Landing distance (throw_ranges table)', note:`This config holds one throw for every distance from ${rb[0].toFixed(2)} to ${rb[1].toFixed(2)} m; between table rows the two knobs (reach, speed fraction) are interpolated. Same as fitted_throw --range.`, items:[
+      {key:'throw_range_m', label:'landing distance', unit:'m', min:rb[0], max:rb[1], step:0.01}]}, ...FIELDS]
+    : level ? [{group:'Throw level (this config\'s two knobs)', note:'reach: where the ball leaves, out from the base. speed fraction: share of the fastest swing the robot plays unslowed (same path, slower). These override point x and speed below.', items:[
+      {key:'throw_reach_m', label:'reach', unit:'m', min:0.5, max:1.0, step:0.001},
+      {key:'throw_speed_fraction', label:'speed fraction', min:0.05, max:1.0, step:0.005}]}, ...FIELDS] : FIELDS;
+  groups.forEach(g => {
+    const host = g.advanced ? document.createElement('details') : document.createElement('div');
+    if (g.advanced){ const s = document.createElement('summary'); s.textContent = g.group; host.appendChild(s); }
+    else { const h = document.createElement('h2'); h.textContent = g.group; host.appendChild(h); }
+    if (g.items[0].key === 'release_offset_s'){ const n = document.createElement('div'); n.className = 'mut'; n.id = 'regionnote'; n.style.marginBottom = '6px'; host.appendChild(n); }
+    if (g.note){ const n = document.createElement('div'); n.className = 'mut'; n.textContent = g.note; n.style.marginBottom = '6px'; host.appendChild(n); }
+    g.items.forEach((f, n) => {
+      const id = `${f.key}${f.i ?? ''}`;
+      const row = document.createElement('div'); row.className = 'ctl';
+      row.innerHTML = `<label for="${id}n">${f.label}${f.unit ? ` <span class="unit">(${f.unit})</span>` : ''}</label>`;
+      const num = Object.assign(document.createElement('input'), {type:'number', id:`${id}n`, step:f.step});
+      const rng = Object.assign(document.createElement('input'), {type:'range', id:`${id}r`, min:f.min, max:f.max, step:f.step});
+      rng.setAttribute('aria-label', f.label);
+      const v = get(f); num.value = v; rng.value = v;
+      rng.oninput = () => { num.value = rng.value; set(f, +rng.value); changed(); };
+      num.onchange = () => { if (num.value === '' || isNaN(+num.value)) { num.value = get(f); return; } rng.value = num.value; set(f, +num.value); changed(); };
+      row.append(num, rng); host.appendChild(row);
+    });
+    if (g.fit){
+      const fb = Object.assign(document.createElement('button'), {type:'button', id:'fit', textContent:'Fit this swing under the cap'});
+      fb.onclick = fitSpeed;
+      const w = document.createElement('div'); w.className = 'btns'; w.style.marginBottom = '10px'; w.appendChild(fb);
+      const n = document.createElement('span'); n.className = 'mut'; n.id = 'fitnote'; w.appendChild(n);
+      host.appendChild(w);
+    }
+    box.appendChild(host);
+  });
+  const b = document.createElement('div'); b.className = 'btns';
+  const reset = Object.assign(document.createElement('button'), {type:'button', textContent:'Reset to ' + base.config});
+  reset.onclick = () => { params = JSON.parse(JSON.stringify(base.parameters)); buildControls(); changed(); };
+  b.appendChild(reset); box.appendChild(b);
+}
+
+async function fitSpeed(){
+  $('fitnote').textContent = 'Fitting…';
+  const r = await api('/api/fit_speed', {parameters: params});
+  if (r.error){ $('fitnote').textContent = r.error; return; }
+  Object.assign(params, r.parameters);
+  buildControls();
+  $('fitnote').textContent = `x${r.k.toFixed(3)} speed: ${r.parameters.speed_m_s.toFixed(3)} m/s, flange peaks at ${r.peak_tool_speed_m_s.toFixed(2)} m/s`;
+  changed();
+}
+
+function changed(){
+  sim = null; $('stage').hidden = true; stopPlay();
+  clearTimeout(timer); timer = setTimeout(evaluate, 150);
+}
+
+async function evaluate(){
+  const mine = ++seq;
+  $('pill').className = 'pill'; $('pill').textContent = '…'; $('msg').textContent = 'Solving…';
+  const r = await api('/api/evaluate', {parameters: params});
+  if (mine !== seq) return;
+  last = r; render();
+}
+
+function render(){
+  const r = last;
+  $('pill').className = 'pill ' + (r.ok ? 'ok' : 'bad');
+  $('pill').textContent = r.ok ? 'Passes' : 'Refused';
+  const rb = r.robot;
+  const slowed = rb && rb.limited ? ` The robot will slow this swing to ${(rb.min_speed_scaling*100).toFixed(0)}% (flange planned at ${rb.planned_peak_tool_speed_m_s.toFixed(2)} m/s, cap ${rb.tool_speed_limit_m_s.toFixed(2)} m/s); the landing below is what the robot will throw.` + (rb.speed_m_s_within_limit ? ` Release speed within the cap: ${rb.speed_m_s_within_limit.toFixed(3)} m/s.` : '') : '';
+  $('msg').textContent = (r.ok ? 'Passes every check fitted_throw runs before the robot moves: joint speed and acceleration limits, the 30 cm hand rule and the route clearances. Run the MuJoCo sim to see the real landing.'
+                              : r.errors.join(' ')) + slowed;
+  if (r.ok && rb && rb.limited){ $('pill').className = 'pill'; $('pill').style.background = 'var(--warn)'; $('pill').textContent = 'Slowed'; }
+  else $('pill').style.background = '';
+  $('run').disabled = !r.ok; $('save').disabled = !r.ok;
+  if (r.swing_path){
+    const [lo, hi] = r.swing_path.offset_range_s, rng = $('release_offset_sr'), num = $('release_offset_sn');
+    rng.min = num.min = lo.toFixed(3); rng.max = num.max = hi.toFixed(3);
+    rng.value = params.release_offset_s;
+    $('regionnote').textContent = `Release region on this swing: ${lo >= 0 ? '+' : ''}${lo.toFixed(3)} to +${hi.toFixed(3)} s. ` +
+      'Outside it the joints are under half speed, or the ball would leave at over 75° or backward.';
+  }
+  // joint speeds
+  const lim = r.speed_limit_rad_s || Math.PI;
+  const qd = r.peak_speed_rad_s || (r.release_velocity_rad_s || []).map(Math.abs);
+  $('speeds').innerHTML = qd.length ? qd.map((v, i) => {
+    const f = Math.min(Math.abs(v) / lim, 1), cls = Math.abs(v) > lim ? 'over' : f > 0.9 ? 'hot' : '';
+    return `<div class="bar"><span>${SHORT[i]}</span><span class="t"><span class="f ${cls}" style="width:${(f*100).toFixed(1)}%"></span></span><span>${fmt(Math.abs(v),2)} rad/s · ${(Math.abs(v)/lim*100).toFixed(0)}%</span></div>`;
+  }).join('') + (r.peak_acceleration_rad_s2 ? `<div class="mut">Peak acceleration ${fmt(Math.max(...r.peak_acceleration_rad_s2),2)} of ${fmt(r.accel_limit_rad_s2,1)} rad/s² · swing ${fmt(r.duration_s,3)} s</div>` : '')
+    : '<div class="mut">No solution for this release.</div>';
+  // radii
+  $('radii').innerHTML = (r.rest_poses || []).map(p => `<span class="k">${p.name}</span><span class="${p.ok ? 'good' : 'badtxt'}">${(p.radius_m*100).toFixed(1)} cm ${p.ok ? '' : '(under 30 cm)'}</span>`).join('') || '<span class="mut">—</span>';
+  // landing
+  const e = r.estimate;
+  const j = r.jaw_release;
+  const pe = r.planned_estimate;
+  $('landing').innerHTML = e ? (j && !r.offset_refused ? `<span class="k">ball at the jaw release${rb ? ', on the robot' : ''}</span><span>${fmt(j.speed_m_s,2)} m/s at ${fmt(j.elevation_deg,1)}°</span>` : '') + `<span class="k">drag-only estimate${rb ? ', on the robot' : ''}</span><span>${fmt(e.distance_m,2)} m (x ${fmt(e.landing_m[0],2)}, y ${fmt(e.landing_m[1],2)})</span>` +
+    (rb && pe ? `<span class="k">as planned (no cap)</span><span class="mut">${fmt(pe.speed_m_s,2)} m/s at ${fmt(pe.elevation_deg,1)}° → ${fmt(pe.distance_m,2)} m</span>` : '') +
+    (sim && sim.distance_m != null ? `<span class="k">MuJoCo contact sim</span><span><b>${fmt(sim.distance_m,2)} m</b> (x ${fmt(sim.landing_m[0],2)}, y ${fmt(sim.landing_m[1],2)})</span>` : '<span class="k">MuJoCo contact sim</span><span class="mut">not run</span>')
+    : '<span class="mut">—</span>';
+  drawFlight();
+  // route
+  $('route').innerHTML = r.route ? `<table><tr><th>move</th><th>s at 100%</th><th>wall</th><th>floor</th><th>arm</th></tr>${r.route.map(m => `<tr><td>${m.phase}: ${m.name}</td><td>${fmt(m.seconds,1)}</td><td>${fmt(m.wall*100,1)} cm</td><td>${fmt(m.floor*100,1)} cm</td><td>${fmt(m.self*100,1)} cm</td></tr>`).join('')}</table><div class="mut">Clearance beyond each required margin.</div>`
+    : '<div class="mut">The route check did not run: ' + (r.errors || []).join(' ') + '</div>';
+}
+
+function drawFlight(){
+  const svg = $('flight'), W = 640, H = 240, m = {l:40, r:12, t:12, b:26};
+  const est = last && last.estimate ? last.estimate.flight_path_m : [];
+  const real = sim ? sim.flight_path_m : [];
+  const sp = last && last.swing_path;
+  const hand = sp ? sp.hand_m : [];
+  const pts = est.concat(real, hand);
+  if (!pts.length){ svg.innerHTML = ''; return; }
+  // Distance along the throw's own heading, so a turned throw (base angle) is not foreshortened.
+  const land = last && last.estimate ? last.estimate.landing_m : [1, 0];
+  const norm = Math.hypot(land[0], land[1]) || 1, ux = land[0] / norm, uy = land[1] / norm;
+  const H_ = p => p[0] * ux + p[1] * uy;
+  const xmin = Math.min(0, ...pts.map(H_)), xmax = Math.max(3, ...pts.map(H_)) * 1.05;
+  const zmax = Math.max(1.5, ...pts.map(p => p[2])) * 1.1;
+  const sx = x => m.l + (x - xmin) / (xmax - xmin) * (W - m.l - m.r), sz = z => H - m.b - z / zmax * (H - m.t - m.b);
+  let g = '';
+  for (let x = Math.ceil(xmin*2)/2; x <= xmax; x += 0.5) g += `<line x1="${sx(x)}" x2="${sx(x)}" y1="${m.t}" y2="${H-m.b}" stroke="currentColor" stroke-opacity=".12"/><text x="${sx(x)}" y="${H-8}" text-anchor="middle">${x.toFixed(1)}</text>`;
+  for (let z = 0; z <= zmax; z += 0.5) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${sz(z)}" y2="${sz(z)}" stroke="currentColor" stroke-opacity=".12"/><text x="${m.l-6}" y="${sz(z)+4}" text-anchor="end">${z.toFixed(1)}</text>`;
+  const poly = (p, attrs) => p.length ? `<polyline fill="none" ${attrs} points="${p.map(q => `${sx(H_(q)).toFixed(1)},${sz(q[2]).toFixed(1)}`).join(' ')}"/>` : '';
+  let swing = '';
+  if (sp){
+    const inRegion = sp.hand_m.filter((_, i) => sp.times_s[i] >= sp.region_s[0] && sp.times_s[i] <= sp.region_s[1]);
+    const at = t => { let best = 0; sp.times_s.forEach((s, i) => { if (Math.abs(s - t) < Math.abs(sp.times_s[best] - t)) best = i; }); return sp.hand_m[best]; };
+    const jaw = last.jaw_release && !last.offset_refused ? last.jaw_release.position_world_m : at(sp.jaw_release_s);
+    const nom = at(sp.path_release_s);
+    swing = poly(sp.hand_m, 'stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"') +
+            poly(inRegion, 'stroke="var(--warn)" stroke-width="5" stroke-linecap="round" opacity=".8"') +
+            `<circle cx="${sx(H_(nom))}" cy="${sz(nom[2])}" r="5" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/>` +
+            `<circle cx="${sx(H_(jaw))}" cy="${sz(jaw[2])}" r="6" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>`;
+  }
+  const target = `<line x1="${sx(2.5)}" x2="${sx(2.5)}" y1="${sz(0)-8}" y2="${sz(0)}" stroke="var(--ok)" stroke-width="2"/><text x="${sx(2.5)}" y="${sz(0)-12}" text-anchor="middle">2.5 m</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = g + `<line x1="${m.l}" x2="${W-m.r}" y1="${sz(0)}" y2="${sz(0)}" stroke="currentColor" stroke-opacity=".5"/>` + target +
+    poly(est, 'stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" opacity=".7"') +
+    poly(real, 'stroke="var(--accent)" stroke-width="2"') + swing +
+    `<text x="${W-m.r}" y="${m.t+10}" text-anchor="end">distance along the throw (m), height (m) up</text>`;
+}
+
+$('run').onclick = async () => {
+  $('run').disabled = true; $('simnote').textContent = 'Running the contact sim…';
+  const r = await api('/api/simulate', {parameters: params});
+  $('run').disabled = !(last && last.ok);
+  if (r.error){ $('simnote').textContent = r.error; return; }
+  sim = r; $('simnote').textContent = `Done: ${r.frames.length} frames at ${r.fps} fps.` + (r.note ? ' ' + r.note : '');
+  $('stage').hidden = false; $('scrub').max = r.frames.length - 1; show(0);
+  $('simkv').innerHTML = `<span class="k">landing</span><span><b>${fmt(r.distance_m,2)} m</b></span>
+    <span class="k">ball leaves the jaws</span><span>${fmt(r.separation_s,3)} s at ${fmt(r.release_speed_m_s,2)} m/s</span>
+    <span class="k">held until the jaws opened</span><span class="${r.held_until_open ? 'good' : 'badtxt'}">${r.held_until_open ? 'yes' : 'no'}</span>
+    <span class="k">grasp slip</span><span>${fmt(r.grasp_slip_mm,2)} mm</span>
+    <span class="k">peak torque</span><span>${(Math.max(...r.torque_fraction)*100).toFixed(0)}% of the joint limit</span>
+    <span class="k">lowest arm point</span><span>${fmt(r.lowest_arm_z_m,2)} m above the floor</span>`;
+  render();
+};
+function show(i){ fidx = Math.max(0, Math.min(sim.frames.length-1, i)); $('frame').src = sim.frames[fidx].src; $('scrub').value = fidx; $('ftime').textContent = sim.frames[fidx].t.toFixed(2) + ' s'; }
+function stopPlay(){ clearInterval(playT); playT = null; $('play').textContent = 'Play'; }
+$('play').onclick = () => { if (playT) return stopPlay(); if (fidx >= sim.frames.length-1) show(0);
+  $('play').textContent = 'Pause'; playT = setInterval(() => fidx >= sim.frames.length-1 ? stopPlay() : show(fidx+1), 1000/sim.fps); };
+$('scrub').oninput = e => { stopPlay(); show(+e.target.value); };
+$('save').onclick = async () => {
+  const r = await api('/api/save', {parameters: params, name: $('name').value.trim(), sim: sim ? {distance_m: sim.distance_m} : null});
+  $('savenote').textContent = r.error ? r.error : `Saved ${r.saved}. Preview it with fitted_throw before the robot.`;
+};
+
+(async () => {
+  base = await api('/api/base');
+  params = JSON.parse(JSON.stringify(base.parameters));
+  $('sub').textContent = `Starting from ${base.config}. Change the release and watch the checks. Nothing here moves the robot.`;
+  buildControls(); evaluate();
+})();
+</script>
+</body>
+</html>

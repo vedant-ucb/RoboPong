@@ -1,0 +1,55 @@
+# Saved from the throw playground on 2026-11-21, starting from throw_2p5m_release_params_v4.yaml.
+#   Check: ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/Nov21/throw_2p5m_release_params_v4_grip_minus_0_025.yaml
+#   Arm:   ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/Nov21/throw_2p5m_release_params_v4_grip_minus_0_025.yaml --execute --no-ball --speed 20 --transit-speed 20
+# Release: point [0.855426, 0.035213, 0.056089] m, 5.057024 m/s at 63.250503 deg elevation, -1.595444 deg azimuth; jaws open -0.025 s from that point along the swing (4.53 m/s at 58.6 deg).
+# Peak joint speed 2.985 rad/s; hand stops via pose 49.2 cm, path start 30.9 cm, path end 37.9 cm.
+# Drag-only landing estimate 2.66 m. MuJoCo contact sim landing 2.65 m.
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint,
+  wrist_2_joint, wrist_3_joint]
+release:
+  point_m: [0.855426, 0.035213, 0.056089]
+  speed_m_s: 5.057024
+  elevation_deg: 63.250503
+  azimuth_deg: -1.595444
+  gripper_pitch_rad: -1.72438531
+  wrist1_to_elbow_speed_ratio: 1.0
+  seed_rad: [6.16799358, -0.70860368, 0.97214839, -1.98793002, -1.57079633, -3.14159265]
+swing: {max_joint_acceleration_rad_s2: 14.8, coast_before_s: 0.005, coast_after_s: 0.03,
+  release_offset_s: -0.025}
+opening_delay_seconds: 0.034
+tcp_offset_m: 0.2
+mount_height_m: 0.72
+start_tolerance_rad: 0.05
+tracking_tolerance_rad: 0.35
+transit:
+  back_wall_distance_m: 0.6
+  back_wall_azimuth_deg: -90.0
+  wall_margin_m: 0.1
+  body_radius_m: 0.06
+  floor_margin_m: 0.15
+  self_clearance_m: 0.1
+  speed_rad_s: 0.25
+  tuck_tolerance_rad: 0.1
+  min_hand_radius_m: 0.3
+  via_pose_rad: [6.2, -0.81196852, 1.7653418, -2.05599637, -1.57079633, -3.14159265]
+camera:
+  lookat: [1.15, 0.05, 0.75]
+  distance: 3.4
+  azimuth: 120
+  elevation: -16
+gripper: {enabled: true, ball_diameter_mm: 40.0, squeeze_mm: 7.0, accept_below_mm: 5.0,
+  accept_above_mm: 1.5, force: 0, speed: 64, stroke_mm: 50.0, open_count: 3, closed_count: 248}
+
+# Real robot, measured 2026-11-21 (data/run1.csv, run_heavy.csv; ur7e_throw/robot_limits.py): its
+# safety system holds the tool flange (tool0) at 1.35 m/s and slows any faster swing along the same
+# path. The preview, play_fitted.py and the playground all play the swing that way.
+# This swing plans the flange at 4.45 m/s, so the robot slows it to 30 % at its slowest.
+# Contact sim (2026-11-21): 1.23 m on the robot (ball 1.46 m/s); 2.65 m as planned
+# (play_fitted.py --as-planned). The same path slowed to fit under the cap (release.speed_m_s
+# 1.488, acceleration x0.087, coasts and release_offset_s x3.40; the playground's
+# 'Fit' button or robot_limits.retime_to_limit) lands 1.17 m without leaning on the safety limit.
+# Set enabled: false only once the tool speed limit on the pendant has been raised, and re-measure
+# with tools/record_throw.py + tools/compare_throw.py.
+robot_limits:
+  tool_speed_m_s: 1.35   # flange speed the robot holds (pendant limit 1.5 m/s minus its margin)
+  tool_point_m: 0.0      # the limited point: the flange itself

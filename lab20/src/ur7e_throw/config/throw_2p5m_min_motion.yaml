@@ -1,0 +1,24 @@
+# Least-motion swing found by optimize_throw.py. Play with:
+#   python play_fitted.py --config ../ur7e_throw/config/throw_2p5m_min_motion.yaml
+# Peak joint speed 144 deg/s (80% of the 180 deg/s rating), total joint travel 174 deg.
+# Peak joint acceleration 15.0 rad/s^2. Peak torque fraction 70% of the UR7e limits; lowest arm point 0.80 m (mount 0.90 m).
+# This file is for the MuJoCo player; fitted_throw does not execute it.
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint,
+  wrist_2_joint, wrist_3_joint]
+release_position_rad: [0.79971268, -0.57369765, 0.91630799, -2.79446145, -1.33979648,
+  -3.14159265]
+release_velocity_rad_s: [-2.50886821, -0.68149918, -2.50232349, -1.3276054, -2.40767887,
+  0.0]
+accel_time_s: 0.263
+coast_before_s: 0.03
+coast_after_s: 0.03
+decel_time_s: 0.263
+opening_delay_seconds: 0.04
+tcp_offset_m: 0.2
+camera:
+  lookat: [1.15, 0.05, 0.85]
+  distance: 3.4
+  azimuth: 120
+  elevation: -16
+gripper: {enabled: true, ball_diameter_mm: 40.0, squeeze_mm: 7.0, accept_below_mm: 5.0,
+  accept_above_mm: 1.5, force: 0, speed: 64, stroke_mm: 50.0, open_count: 3, closed_count: 248}

@@ -1,0 +1,19 @@
+# Separate from throw_poses.yaml. Reference geometry, NOT a calibrated lab pose set.
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint]
+duration_seconds: 13.8
+sample_period_seconds: 0.004
+tcp_offset_m: 0.20
+mount_height_m: 0.72
+yaw_rad: 0.0
+opening_delay_seconds: 0.09  # assumption only; not measured
+max_joint_speed_rad_s: 0.8
+max_joint_acceleration_rad_s2: 2.5
+position_min_rad: [-6.283185, -6.283185, -2.792527, -6.283185, -6.283185, -6.283185]
+position_max_rad: [6.283185, 6.283185, 2.792527, 6.283185, 6.283185, 6.283185]
+start_tolerance_rad: 0.05
+tracking_tolerance_rad: 0.15
+hardware_review:
+  approved: false
+  profile_sha256: null
+  execution_sha256: null
+  notes: null

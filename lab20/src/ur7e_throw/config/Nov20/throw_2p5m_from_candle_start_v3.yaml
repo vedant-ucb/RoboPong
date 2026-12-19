@@ -1,0 +1,63 @@
+# v3 (2026-11-20): the throw_2p5m.yaml swing, started later and stopped earlier so the arm never
+# rests with its wrist or gripper within 30 cm of the base axis (transit.min_hand_radius_m).
+#   Check: ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/Nov20/throw_2p5m_from_candle_start_v3.yaml
+#   Arm:   ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/Nov20/throw_2p5m_from_candle_start_v3.yaml --execute --no-ball --speed 20
+#   Sim:   python play_fitted.py --config ../ur7e_throw/config/Nov20/throw_2p5m_from_candle_start_v3.yaml
+# Start the arm in tuck. --execute then runs, one ENTER per step:
+#   1-4  the candle_fast route: raise upright -> turn base -> turn wrists -> lower to the candle start
+#        [6.2000, -0.8120, 1.7653, -2.0560, -1.5708, -3.1416] rad   hand 49.2 cm from the base axis
+#   5    one straight checked move to this swing's start
+#        [6.1296, -0.2209, 1.4598, -1.5003, -1.5708, -3.1416] rad   hand 30.9 cm
+#   6    the swing (0.67 s at --speed 100), stopping at
+#        [6.2122, -1.2709, 0.4099, -2.5502, -1.5708, -3.1416] rad   hand 37.9 cm
+#        then the checked route back to tuck.
+#
+# Changes from v2 (which started with the hand 13.9 cm from the base and stopped at 13.4 cm):
+# * Same release pose and the same straight line in joint space, entered 0.16 s later and left
+#   0.13 s sooner (in release-speed time). Starting that late needs a shorter speed-up, so:
+# * release joint speed 95% of v2 (2.985 instead of 3.142 rad/s), speed-up and slow-down 0.317 s
+#   instead of 0.36 s, peak joint acceleration 14.8 rad/s^2 (limit 15);
+# * coast 0.005 s before release (was 0.06) and 0.03 s after (was 0.08). In the contact sim the ball
+#   leaves 7 ms after the release point, inside the coast.
+# * gripper-to-arm margin back to the normal 0.10 m (v2 needed 0.01): 7.9 cm to spare.
+# Sim landing: 2.33 m (v2: 2.45 m). Release speed 4.80 m/s.
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint]
+release_position_rad: [6.16799358, -0.70860368, 0.97214839, -1.98793002, -1.57079633, -3.14159265]
+release_velocity_rad_s: [0.23478169, -2.98451302, -2.98451302, -2.98451302, 0.0, 0.0]
+accel_time_s: 0.3168
+coast_before_s: 0.005
+coast_after_s: 0.03
+decel_time_s: 0.3168
+opening_delay_seconds: 0.034
+tcp_offset_m: 0.20
+mount_height_m: 0.72
+start_tolerance_rad: 0.05
+tracking_tolerance_rad: 0.35
+transit:
+  # Same values as fitted_throw_candle_fast.yaml, plus the candle start as a via pose.
+  back_wall_distance_m: 0.60
+  back_wall_azimuth_deg: -90.0
+  wall_margin_m: 0.10
+  body_radius_m: 0.06
+  floor_margin_m: 0.15
+  self_clearance_m: 0.10
+  speed_rad_s: 0.25
+  tuck_tolerance_rad: 0.10
+  min_hand_radius_m: 0.30
+  via_pose_rad: [6.2, -0.81196852, 1.7653418, -2.05599637, -1.57079633, -3.14159265]
+camera:
+  lookat: [1.15, 0.05, 0.75]
+  distance: 3.4
+  azimuth: 120
+  elevation: -16
+gripper:
+  enabled: true
+  ball_diameter_mm: 40.0
+  squeeze_mm: 7.0
+  accept_below_mm: 5.0
+  accept_above_mm: 1.5
+  force: 0
+  speed: 64
+  stroke_mm: 50.0
+  open_count: 3
+  closed_count: 248

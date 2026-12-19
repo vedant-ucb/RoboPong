@@ -1,0 +1,48 @@
+# Fitted path from the unfold with the safe candle route from and back to tuck.
+#   ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/fitted_throw_candle.yaml --execute --speed 10
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint]
+# Lift/fold removed: start at source frame 56 (beginning of the unfold) from rest.
+# 15 segments x 0.6 s = 9.0 s, the same time per frame as the full 13.8 s path.
+start_frame: 56
+duration_seconds: 9.0
+sample_period_seconds: 0.004
+tcp_offset_m: 0.20
+mount_height_m: 0.72
+# 6.20 rad is 4.7 deg from yaw 0, but the base reaches it with a short 84 deg turn.
+yaw_rad: 6.20
+# +pi and -pi are the same wrist_3 orientation: this avoids a full turn of the cable.
+wrist_3_turns: -1
+opening_delay_seconds: 0.0  # no delay compensation: open at the release point
+max_joint_speed_rad_s: 0.8
+max_joint_acceleration_rad_s2: 2.5
+position_min_rad: [-6.283185, -6.283185, -2.792527, -6.283185, -6.283185, -6.283185]
+position_max_rad: [6.283185, 6.283185, 2.792527, 6.283185, 6.283185, 6.283185]
+start_tolerance_rad: 0.05
+tracking_tolerance_rad: 0.15
+transit:
+  # Assumed back wall: 0.60 m from the base axis, on the side away from the tuck pose.
+  back_wall_distance_m: 0.60
+  back_wall_azimuth_deg: -90.0
+  wall_margin_m: 0.10      # clear space kept beyond the body radius
+  body_radius_m: 0.06      # capsule around links and gripper; camera mount not modelled
+  floor_margin_m: 0.15
+  self_clearance_m: 0.10
+  speed_rad_s: 0.25        # peak joint speed at 100% slider
+  tuck_tolerance_rad: 0.10
+gripper:
+  # Robotiq Hand-E gripping one 40 mm ball; values measured on this gripper on 2026-11-11.
+  enabled: true
+  ball_diameter_mm: 40.0
+  squeeze_mm: 7.0
+  accept_below_mm: 5.0
+  accept_above_mm: 1.5
+  force: 0
+  speed: 64
+  stroke_mm: 50.0
+  open_count: 3
+  closed_count: 248
+hardware_review:
+  approved: true
+  profile_sha256: 1d4bd5a4fb1c433434e700d00ea76d2df46c3bd759cc0416f37539395287c465
+  execution_sha256: f161d48968acafe330f33d7f7f1720b20d8d78269efca8691f3be0fc1dc58175
+  notes: "2026-11-17: operator approved the candle route, start_frame 56 path (yaw 6.20) and Hand-E grip with release at the nominal release point (no delay compensation); back wall assumed at 0.60 m; camera mount, cables, table and side walls not modelled; supervised runs with the emergency stop at hand"

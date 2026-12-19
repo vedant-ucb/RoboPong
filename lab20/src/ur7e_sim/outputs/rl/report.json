@@ -1,0 +1,38 @@
+{
+  "nominal_holdout": {
+    "n": 16,
+    "median_cm": 0.8716309921208587,
+    "in_cup": 1.0,
+    "max_joint_rad_s": 2.9051775759237346,
+    "max_accel_rad_s2": 13.596834613210987,
+    "binned": 16,
+    "reward_mean": 1.2096085887112982
+  },
+  "learned_holdout": {
+    "n": 16,
+    "median_cm": 0.35589876834918843,
+    "in_cup": 1.0,
+    "max_joint_rad_s": 3.141592653589793,
+    "max_accel_rad_s2": 14.8,
+    "binned": 16,
+    "reward_mean": 1.2227304728203685
+  },
+  "saved_policy": "jerk_residual",
+  "iterations": 1112,
+  "minutes": 45.0,
+  "resumed_from": "policy_45min.npz",
+  "checkpoint_holdout": {
+    "n": 16,
+    "median_cm": 0.5927613793376174,
+    "in_cup": 1.0,
+    "max_joint_rad_s": 3.141592653589793,
+    "max_accel_rad_s2": 14.641167588598945,
+    "binned": 16,
+    "reward_mean": 1.2146264379150302
+  },
+  "reward": "1.00 in the bin, 1.25 at the centre, miss down to -4",
+  "scorer": "cpu_contact",
+  "paper": "arXiv:2609.00771",
+  "policy_hz": 20.0,
+  "height_m": null
+}

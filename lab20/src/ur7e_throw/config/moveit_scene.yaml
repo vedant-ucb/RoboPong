@@ -1,0 +1,35 @@
+# Obstacles MoveIt must avoid on the way from tuck to the swing's start pose.
+# Copied from lab5/src/planning/config/obstacles.yaml. MEASURE THESE IN YOUR CELL:
+# MoveIt can only avoid what is listed here. Box centres and sizes are in metres.
+frame_id: base_link
+
+clearance_margin_m: 0.03   # required gap beyond body_radius_m
+body_radius_m: 0.06        # capsule around the arm links and gripper
+velocity_scaling: 0.15     # fraction of joint speed limits, before the speed slider
+acceleration_scaling: 0.15
+planning_time_s: 5.0
+plan_attempts: 5           # plans tried per stage before giving up
+corridor_rad: 0.25         # a plan may stray this far outside each stage's joint range
+
+world_obstacles:
+  - id: table
+    size: [2.0, 2.5, 0.05]
+    center: [0.0, 0.0, -0.3]
+  - id: wall
+    size: [2.0, 0.5, 3.0]
+    center: [0.0, -1.0, 0.5]
+  - id: computer
+    size: [0.35, 0.25, 1.0]
+    center: [0.10, 1.0, 0.02]
+
+attached_obstacles:
+  - id: camera_mount
+    link_name: wrist_3_link
+    size: [0.10, 0.08, 0.06]
+    center: [0.025, 0.10, 0.0]
+    touch_links: [wrist_3_link, wrist_2_link, wrist_1_link, tool0]
+  - id: gripper
+    link_name: wrist_3_link
+    size: [0.065, 0.065, 0.17]
+    center: [0.0, 0.0, 0.1]
+    touch_links: [wrist_3_link, wrist_2_link, wrist_1_link, tool0]

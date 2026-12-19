@@ -1,0 +1,30 @@
+# throw_2p5m.yaml with the whole swing rotated -pi/2 about the base.
+# The base value is written as -pi/2 + 2*pi (3*pi/2): the same direction, but only a short
+# turn from tuck (271 deg) instead of a full revolution.
+# Check: ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/throw_2p5m_base_m90.yaml --moveit-approach
+# Not hardware reviewed. Preview prints the two hashes for hardware_review.
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint]
+release_position_rad: [4.59719725, -0.70860368, 0.97214839, -1.98793002, -1.57079633, -3.14159265]
+release_velocity_rad_s: [0.24713862, -3.14159265, -3.14159265, -3.14159265, 0.0, 0.0]
+accel_time_s: 0.36
+coast_before_s: 0.06
+coast_after_s: 0.08
+decel_time_s: 0.36
+opening_delay_seconds: 0.034  # contact sim: the ball leaves 34 ms after this and lands at 2.51 m
+tcp_offset_m: 0.20
+camera:
+  lookat: [0.05, -1.15, 0.75]
+  distance: 3.4
+  azimuth: 30
+  elevation: -16
+gripper:
+  enabled: true
+  ball_diameter_mm: 40.0
+  squeeze_mm: 7.0
+  accept_below_mm: 5.0
+  accept_above_mm: 1.5
+  force: 0
+  speed: 64
+  stroke_mm: 50.0
+  open_count: 3
+  closed_count: 248

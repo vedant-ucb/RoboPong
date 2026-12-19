@@ -1,0 +1,35 @@
+# Generated swing aimed at a landing 2.5 m from the base.
+# Sim:  python play_fitted.py --config ../ur7e_throw/config/throw_2p5m.yaml
+# Arm:  ros2 run ur7e_throw fitted_throw --config src/ur7e_throw/config/throw_2p5m.yaml --execute --no-ball --speed 20
+# --speed 100 is the full swing. Elbow and wrist 1 are at the 180 deg/s ceiling,
+# and the hand passes below the mount. Start the arm at the start pose; there is no transit.
+joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint]
+release_position_rad: [-0.11519173, -0.70860368, 0.97214839, -1.98793002, -1.57079633, -3.14159265]
+release_velocity_rad_s: [0.24713862, -3.14159265, -3.14159265, -3.14159265, 0.0, 0.0]
+accel_time_s: 0.36
+coast_before_s: 0.06
+coast_after_s: 0.08
+decel_time_s: 0.36
+opening_delay_seconds: 0.034  # contact sim: the ball leaves 34 ms after this and lands at 2.51 m
+tcp_offset_m: 0.20
+camera:
+  lookat: [1.15, 0.05, 0.75]
+  distance: 3.4
+  azimuth: 120
+  elevation: -16
+gripper:
+  enabled: true
+  ball_diameter_mm: 40.0
+  squeeze_mm: 7.0
+  accept_below_mm: 5.0
+  accept_above_mm: 1.5
+  force: 0
+  speed: 64
+  stroke_mm: 50.0
+  open_count: 3
+  closed_count: 248
+hardware_review:
+  approved: true
+  profile_sha256: bcde4511e3f87a84a6dc3b5d665b2544e835232e9bbba9a1fd8f7bc846f6634d
+  execution_sha256: d99330fa7895dcecd89a6404f0402c29ea44132fc8074aae8548d6b8f56cc52c
+  notes: "what you checked in the cell, and the date"
